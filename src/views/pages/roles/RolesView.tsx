@@ -25,10 +25,14 @@ import { useAuthStore } from "@/hooks";
 export const RolesView = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [itemEdit, setItemEdit] = useState<any>(null);
+  const [refreshFlag, setRefreshFlag] = useState(0);
   const { hasPermission } = useAuthStore();
 
   const handleDialog = useCallback((value: boolean) => {
-    if (!value) setItemEdit(null);
+    if (!value) {
+      setItemEdit(null);
+      setRefreshFlag((flag) => flag + 1);
+    }
     setOpenDialog(value);
   }, []);
 
@@ -45,6 +49,7 @@ export const RolesView = () => {
       </Stack>
 
       <RoleTable
+        key={refreshFlag}
         handleEdit={(v) => {
           setItemEdit(v);
           handleDialog(true);

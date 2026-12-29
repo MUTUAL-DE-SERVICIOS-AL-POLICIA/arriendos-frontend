@@ -41,7 +41,7 @@ export const AssignRoleDialog = (props: AssignRoleProps) => {
     const [roles, setRoles] = useState<any[]>([]);
     const [selectedRoleId, setSelectedRoleId] = useState<string>('');
     const { getRoles, assignRole, removeUserRole, getUserRoles } = useRoleStore();
-    const { role: currentRole } = useAuthStore();
+    const { role: currentRole, hasPermission } = useAuthStore();
 
     // Operador no puede asignar rol de Administrador
     const isOperador = currentRole === 'Operador';
@@ -118,7 +118,7 @@ export const AssignRoleDialog = (props: AssignRoleProps) => {
                     </Stack>
                 </DialogContent>
                 <DialogActions sx={{ px: 3, pb: 2 }}>
-                    {user?.role && (
+                    {user?.role && hasPermission('users.delete') && (
                         <Button
                             onClick={handleRemoveRole}
                             disabled={loading}

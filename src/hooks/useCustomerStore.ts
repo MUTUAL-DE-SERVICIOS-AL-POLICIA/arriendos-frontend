@@ -14,7 +14,7 @@ export const useCustomerStore = () => {
 
   const getCustomers = async (page: number, limit: number, search: string, filters?: { customer_type_id?: string, contact_search?: string, search_nit?: string, search_name?: string }) => {
     try {
-      let filter: any = { params: { page: page } };
+      const filter: any = { params: { page: page } };
       filter.params.limit = limit;
       if (search !== '') filter.params.search = search;
       if (filters?.search_nit) filter.params.search_nit = filters.search_nit;
@@ -105,7 +105,7 @@ export const useCustomerStore = () => {
     }
   }
 
-  const searchAffiliate = async (ciAffiliate: String) => {
+  const searchAffiliate = async (ciAffiliate: string) => {
 
     try {
       if (ciAffiliate != '') {

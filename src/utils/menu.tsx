@@ -48,7 +48,7 @@ export const menu = () => {
             path: "/reports",
             title: "Reportes",
             icon: <Assessment />,
-            permission: "leases.view"
+            permission: "documents.view"
         }
     ]
 }

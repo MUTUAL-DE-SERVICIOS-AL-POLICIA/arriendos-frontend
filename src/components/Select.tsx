@@ -26,7 +26,7 @@ export const SelectComponent = (props: selectProps) => {
 
 
   const onChange = (event: SelectChangeEvent) => {
-    let objSelected: any = event.target.value;
+    const objSelected: any = event.target.value;
     handleSelect(objSelected);
   }
   return (

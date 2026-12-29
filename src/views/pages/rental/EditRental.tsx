@@ -47,15 +47,16 @@ export const EditRental = (props: Props) => {
         setPayment(payment)
         setTabSelected(reason)
         switch(reason!) {
-          case Reason.payment:
+          case Reason.payment: {
             const fetchedDetailPayment = await getDetailPayment(payment!);
             setDetail(fetchedDetailPayment.detail)
             setVoucherNumber(fetchedDetailPayment.voucher_number)
             setMountPayment(fetchedDetailPayment.amount_paid)
             break;
+          }
           case Reason.extraHour:
             break;
-          case Reason.warranty:
+          case Reason.warranty: {
             const fetchedDetailWarranty = await getDetailWarranty(payment!)
             if(fetchedDetailWarranty.income > 0) {
               setMountPayment(fetchedDetailWarranty.income)
@@ -70,6 +71,7 @@ export const EditRental = (props: Props) => {
             setDetail(fetchedDetailWarranty.detail)
             setVoucherNumber(fetchedDetailWarranty.voucher_number)
             break;
+          }
         }
       }
     } else { // si existe es creación

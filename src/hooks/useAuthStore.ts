@@ -89,8 +89,11 @@ export const useAuthStore = () => {
       }));
     } catch (error: any) {
       dispatch(onLogout());
-      const message = error.response.data.error
-      Swal.fire('Error', message, 'error')
+      const message =
+        error?.response?.data?.error ||
+        error?.response?.data?.detail ||
+        'No se pudo iniciar sesión. Verifique su conexión e intente nuevamente.';
+      Swal.fire('Error', message, 'error');
     }
   }
 
@@ -176,6 +179,7 @@ export const useAuthStore = () => {
     username,
     permissions,
     role,
+    is_superuser,
     startLogin,
     checkAuthToken,
     startLogout,

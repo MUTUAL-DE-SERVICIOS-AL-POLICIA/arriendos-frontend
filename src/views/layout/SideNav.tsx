@@ -15,7 +15,7 @@
  * - Clientes: requires customers.view
  * - Alquileres: requires leases.view
  * - Productos: requires products.view
- * - Reportes: requires leases.view
+ * - Reportes: requires documents.view
  *
  * Autor: Dilan Torrez
  * Fecha: 2026

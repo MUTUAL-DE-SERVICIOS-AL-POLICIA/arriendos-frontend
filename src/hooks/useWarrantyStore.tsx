@@ -31,7 +31,7 @@ export const useWarrantyStore = () => {
     }
   }
 
-  const getListWarranty = async (rental: number, canEdit: boolean = false, handleModal?: Function, canDelete: boolean = true) => {
+  const getListWarranty = async (rental: number, canEdit: boolean = false, handleModal?: (...args: any[]) => any, canDelete: boolean = true) => {
     try {
       const { data } = await api.get('/financials/register_warranty/', {
         params: {
@@ -83,7 +83,7 @@ export const useWarrantyStore = () => {
     }
   }
 
-  const deleteLastRegisteredWarranty = async (rental: number, canEdit?: boolean, handleModal?: Function) => {
+  const deleteLastRegisteredWarranty = async (rental: number, canEdit?: boolean, handleModal?: (...args: any[]) => any) => {
     Swal.fire({
       title: '¿Está seguro de esta acción?',
       text: `Esta acción no es reversible`,

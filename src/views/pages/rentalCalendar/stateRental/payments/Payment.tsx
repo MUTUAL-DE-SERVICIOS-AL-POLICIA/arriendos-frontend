@@ -95,8 +95,8 @@ export const ComponentPayment = (props: elementsProps) => {
     onResetForm } = useForm(formFields, formValidations);
 
   useEffect(() => {
-    let names = []
-    let states = []
+    const names = []
+    const states = []
     if(amountRecomend) {
       names.push('amount')
       states.push(amountRecomend)

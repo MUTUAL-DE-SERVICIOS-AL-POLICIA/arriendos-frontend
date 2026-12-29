@@ -64,7 +64,7 @@ export const CreatePropertie = (props: CreatePropertieProps) => {
     event.preventDefault();
     setFormSubmitted(true);
     if (!isFormValid) return;
-    var bodyFormData = new FormData();
+    const bodyFormData = new FormData();
     bodyFormData.append('name', name);
     if (propertie == null || isFile("image/jpeg, image/png, image/gif", photo)) bodyFormData.append('photo', photo);
     bodyFormData.append('address', address);

@@ -4,27 +4,17 @@ import { Tab, Tabs, Typography } from '@mui/material';
 import { Box, Stack } from "@mui/system"
 import { useEffect, useState } from "react"
 import { FormPayments, Reason } from "."
-import { useAuthStore, useExtraHourStore, useForm, usePaymentsStore, useRentalStore, useWarrantyStore } from "@/hooks"
-import { FormWarrantyValidation, WarrantyModel } from "@/models/paymentModel"
-
-const formField: WarrantyModel = {
-  amountWarranty: 0,
-}
+import { useAuthStore, useExtraHourStore, usePaymentsStore, useRentalStore, useWarrantyStore } from "@/hooks"
 
 export const Rented = () => {
 
   const [ tabValueRegister, setTabValueRegister ] = useState(0)
   const [ mountPayment, setMountPayment ] = useState(0);
-  const [ mountExtraHour, setMountExtraHour ] = useState(0);
-  // @ts-expect-error
-  const [ mountWarranty, setMountWarranty ] = useState(0)
-  // @ts-expect-error
-  const [ eventSelect, setEventSelect ] = useState<any>('');
   const [ tabSelect, setTabSelect ] = useState<Reason>(Reason.payment);
   const [ modal, setModal ] = useState(false);
 
   const { payments = [], amountTotal, getRegistersPayments } = usePaymentsStore();
-  const { extraHours = [], getRegisterExtraHours, getExtraHour } = useExtraHourStore();
+  const { extraHours = [], getRegisterExtraHours } = useExtraHourStore();
   const { warrantys = [], totalWarranty, getListWarranty } = useWarrantyStore()
   const { rentalSelected } = useRentalStore();
   const { hasPermission } = useAuthStore();
@@ -46,12 +36,6 @@ export const Rented = () => {
     getListWarranty(rentalSelected.rental, false, undefined, hasPermission('leases.delete'))
   }, []);
 
-  const formValidation: FormWarrantyValidation = {
-    amountWarranty: [(value: number) => value > 0 && value <= parseFloat(`${amountWarranty}`), `Debe ingresar el monto de la garantía`],
-  }
-  // @ts-expect-error
-  const { amountWarranty, onInputChange, amountWarrantyValid } = useForm(formField, formValidation)
-
   const handleModal = (value: boolean, reason?: Reason) => {
     if (reason) {
       setTabSelect(reason!);
@@ -64,27 +48,19 @@ export const Rented = () => {
           }
           break;
         case Reason.extraHour:
-          setMountPayment(mountExtraHour);
+          setMountPayment(0);
           break;
         case Reason.warranty:
           if(warrantys.length == 0) {
             setMountPayment(totalWarranty)
           } else {
-            setMountPayment(mountWarranty)
+            setMountPayment(0)
           }
           break
       }
     }
     setModal(value);
   };
-
-  // @ts-expect-error
-  const handleEvent = async (value: any) => {
-    setMountExtraHour(0);
-    const price = await getExtraHour(value);
-    setMountExtraHour(price);
-    setEventSelect(value)
-  }
 
   return (
     <>

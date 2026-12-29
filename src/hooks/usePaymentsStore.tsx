@@ -12,7 +12,7 @@ const api = coffeApi;
 export const usePaymentsStore = () => {
   const { payments = [], amountTotal, detailPayment = {} } = useSelector((state: any) => state.payments);
   const dispatch = useDispatch();
-  const getRegistersPayments = async (rental: number, canEdit: boolean = false, handleModal?: Function, canDelete: boolean = true) => {
+  const getRegistersPayments = async (rental: number, canEdit: boolean = false, handleModal?: (...args: any[]) => any, canDelete: boolean = true) => {
     try {
       const { data } = await api.get('/financials/register_payment/', {
         params: {
@@ -77,7 +77,7 @@ export const usePaymentsStore = () => {
     }
   }
 
-  const deleteLastRegisteredPayment = async (rental: number, canEdit?: boolean, handleModal?: Function) => {
+  const deleteLastRegisteredPayment = async (rental: number, canEdit?: boolean, handleModal?: (...args: any[]) => any) => {
     Swal.fire({
       title: '¿Está seguro de esta acción?',
       text: `Esta acción no es reversible`,

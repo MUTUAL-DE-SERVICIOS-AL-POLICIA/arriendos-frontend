@@ -4,7 +4,7 @@ Sistema de gestion de arriendos de ambientes de MUSERPOL. Frontend desarrollado 
 
 ## Requisitos
 
-- Node.js 18.12.1+
+- Node.js 20+
 - npm o yarn
 
 ---
@@ -51,7 +51,10 @@ Abrir `http://localhost:9006` en el navegador.
 El frontend usa un build multi-stage: Node para compilar, nginx para servir.
 
 ```bash
-docker build -t arriendos-frontend:latest .
+docker build \
+  --build-arg VITE_DEPLOY_ENV=prod \
+  --build-arg VITE_HOST_BACKEND="http://<IP_DEL_BACKEND>:9005/" \
+  -t arriendos-frontend:latest .
 ```
 
 ### Ejecutar el contenedor
@@ -69,16 +72,26 @@ Abrir `http://localhost:9006` en el navegador.
 
 ### Configuracion del backend en produccion
 
-En produccion, el frontend necesita saber la URL del backend. Editar el archivo `.env` antes del build:
+En produccion, el frontend necesita saber la URL del backend. Para Docker se
+pasa como argumento de build (el `.env` local no se incluye en la imagen):
 
 ```bash
-VITE_HOST_BACKEND="http://<IP_DEL_BACKEND>:9005/"
+docker build \
+  --build-arg VITE_DEPLOY_ENV=prod \
+  --build-arg VITE_HOST_BACKEND="http://<IP_DEL_BACKEND>:9005/" \
+  -t arriendos-frontend:latest .
 ```
+
+Si `VITE_HOST_BACKEND` queda vacio, el frontend usa `/api` relativo y nginx
+proxifica hacia `backend:9005` (funciona con `docker-compose`).
 
 Reconstruir la imagen despues del cambio:
 
 ```bash
-docker build -t arriendos-frontend:latest .
+docker build \
+  --build-arg VITE_DEPLOY_ENV=prod \
+  --build-arg VITE_HOST_BACKEND="http://<IP_DEL_BACKEND>:9005/" \
+  -t arriendos-frontend:latest .
 docker stop arriendos-frontend && docker rm arriendos-frontend
 docker run -d --name arriendos-frontend -p 9006:80 arriendos-frontend:latest
 ```

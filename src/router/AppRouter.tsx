@@ -21,7 +21,7 @@
  * - /typeCustomersView → customers.view (Ver tipos de cliente)
  * - /usersView → users.view (Ver usuarios)
  * - /rolesView → users.view (Ver roles)
- * - /reports → leases.view (Ver reportes)
+ * - /reports → documents.view (Ver reportes)
  *
  * Si el usuario no tiene permiso, redirige a /dashboardView
  *
@@ -153,7 +153,7 @@ export const AppRouter = () => {
                         </ProtectedRoute>
                     } />
                     <Route path="/reports" element={
-                        <ProtectedRoute permission="leases.view">
+                        <ProtectedRoute permission="documents.view">
                             <ReportView />
                         </ProtectedRoute>
                     } />

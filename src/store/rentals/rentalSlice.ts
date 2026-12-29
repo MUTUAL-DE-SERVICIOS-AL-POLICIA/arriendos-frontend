@@ -5,8 +5,8 @@ import { createSlice } from '@reduxjs/toolkit';
 interface RentalItem {
   rental: number;
   name_state: string;
-  start: string;
-  end: string;
+  start: Date;
+  end: Date;
   [key: string]: unknown;
 }
 
@@ -23,18 +23,6 @@ interface RentalInformation {
   [key: string]: unknown;
 }
 
-interface RentalState {
-  rentals: RentalItem[];
-  groupRentals: EventsCalendarModel[];
-  rentalSelected: EventsCalendarModel | null;
-  states: unknown[];
-  rentalInformation: RentalInformation | null;
-  currentRentalState: unknown;
-  daySelected: unknown;
-  shoppingCart: unknown[];
-  allRentals: unknown[];
-  allRentalsWithProducts: unknown[];
-}
 
 export const rentalSlice = createSlice({
   name: 'rental',
@@ -85,8 +73,8 @@ export const rentalSlice = createSlice({
           return {
             ...rental,
             name_state: action.payload.name_state ?? rental.name_state,
-            start: action.payload.start ? getDateJSON(action.payload.start) : rental.start,
-            end: action.payload.end ? getDateJSON(action.payload.end) : rental.end,
+            start: action.payload.start ?? rental.start,
+            end: action.payload.end ?? rental.end,
           }
         }
         return rental;
@@ -98,8 +86,8 @@ export const rentalSlice = createSlice({
           return {
             ...rental,
             name_state: action.payload.name_state ?? rental.name_state,
-            start: action.payload.start ? getDateJSON(action.payload.start) : rental.start,
-            end: action.payload.end ? getDateJSON(action.payload.end) : rental.end,
+            start: action.payload.start ?? rental.start,
+            end: action.payload.end ?? rental.end,
           }
         }
         return rental;
@@ -120,13 +108,11 @@ export const rentalSlice = createSlice({
         }
       }
       if (state.rentalSelected) {
-        const newStart = action.payload.start ? getDateJSON(action.payload.start) : state.rentalSelected.start;
-        const newEnd = action.payload.end ? getDateJSON(action.payload.end) : state.rentalSelected.end;
         state.rentalSelected = {
           ...state.rentalSelected,
           name_state: action.payload.name_state ?? state.rentalSelected.name_state,
-          start: newStart ?? state.rentalSelected.start,
-          end: newEnd ?? state.rentalSelected.end,
+          start: action.payload.start ?? state.rentalSelected.start,
+          end: action.payload.end ?? state.rentalSelected.end,
         }
       }
     },

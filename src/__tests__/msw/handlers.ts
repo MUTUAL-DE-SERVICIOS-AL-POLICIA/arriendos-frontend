@@ -6,7 +6,6 @@ export const handlers = [
   http.get(`${BASE}/users/`, ({ request }) => {
     const url = new URL(request.url);
     const page = Number(url.searchParams.get('page') || 0);
-    const limit = Number(url.searchParams.get('limit') || 10);
 
     return HttpResponse.json({
       status: 'success',

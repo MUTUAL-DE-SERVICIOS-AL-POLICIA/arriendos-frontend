@@ -55,10 +55,10 @@ describe('Menu RBAC configuration', () => {
     expect(products?.title).toBe('Productos');
   });
 
-  it('should include Reportes with leases.view permission', () => {
+  it('should include Reportes with documents.view permission', () => {
     const reports = menuItems.find((item) => item.path === '/reports');
     expect(reports).toBeDefined();
-    expect(reports?.permission).toBe('leases.view');
+    expect(reports?.permission).toBe('documents.view');
     expect(reports?.title).toBe('Reportes');
   });
 

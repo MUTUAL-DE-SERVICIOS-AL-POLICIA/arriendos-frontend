@@ -8,12 +8,37 @@ const backendBase = VITE_HOST_BACKEND
     : '/api';
 
 let isUserActive = false
+let tokenWatcher: ReturnType<typeof setInterval> | null = null
 
 const setUserActive = () => {
   isUserActive = true;
   setTimeout(() => {
     isUserActive = false
   }, 5000)
+}
+
+const checkExpiredToken = () => {
+  if (isUserActive) return;
+  const token = localStorage.getItem('token');
+  if (!token) return;
+  try {
+    const decoded = jwtDecode<any>(token);
+    if (decoded?.exp && isTokenExpired(decoded.exp)) {
+      localStorage.clear();
+      window.location.href = '/';
+    }
+  } catch {
+    localStorage.clear();
+    window.location.href = '/';
+  }
+}
+
+const ensureTokenWatcher = () => {
+  // Un unico intervalo global; antes se creaba uno por cada request
+  // y los reemplazos dejaban intervalos huerfanos.
+  if (tokenWatcher === null) {
+    tokenWatcher = setInterval(checkExpiredToken, 30000);
+  }
 }
 
 document.addEventListener('mousemove', setUserActive)
@@ -25,30 +50,11 @@ const createAxiosInstance = (baseURL: string) => {
     baseURL: baseURL,
   });
 
-  const verifyToken = () => {
-    return setInterval(() => {
-      if (!isUserActive) {
-        const token = localStorage.getItem(`token`);
-        if (token != null && token != undefined) {
-          const decoded = jwtDecode(token)
-          if (isTokenExpired(decoded.exp)) {
-            localStorage.clear()
-            window.location.href = '/'
-          }
-        }
-      }
-    }, 30000)
-  }
-
   instance.interceptors.request.use((request) => {
     const token = localStorage.getItem(`token`);
     if (token) {
       request.headers.set('Authorization', `Bearer ${token}`);
-      let intervalId = verifyToken()
-      setTimeout(() => {
-        clearInterval(intervalId)
-        intervalId = verifyToken()
-      }, 30000)
+      ensureTokenWatcher();
     }
     return request;
   }, (error) => {

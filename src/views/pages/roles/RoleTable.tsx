@@ -40,10 +40,10 @@ export const RoleTable = (props: tableProps) => {
   const [limit, setLimit] = useState(limitInit);
   const [flag, setFlag] = useState(false);
   const { getRoles, deleteRemoveRole } = useRoleStore();
-  const { hasPermission, role: currentRole } = useAuthStore();
+  const { hasPermission, role: currentRole, is_superuser } = useAuthStore();
 
-  // Solo Administrador puede gestionar roles
-  const isAdmin = currentRole === 'Administrador';
+  // Solo Administrador (o superusuario) puede gestionar roles
+  const isAdmin = is_superuser || currentRole === 'Administrador';
 
   useEffect(() => {
     loadRoles();

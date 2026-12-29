@@ -1,0 +1,15 @@
+node_modules
+dist
+dist-ssr
+coverage
+.vite
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+logs
+*.log
+.env
+.env.*
+!.env_example

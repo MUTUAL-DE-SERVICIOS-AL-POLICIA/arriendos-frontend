@@ -14,7 +14,7 @@ export const useExtraHourStore = () => {
   const { extraHours = [] } = useSelector((state: any) => state.extraHours);
   const dispatch = useDispatch();
 
-  const getRegisterExtraHours = async (rental: number, canEdit: boolean = false, handleModal?: Function, canDelete: boolean = true) => {
+  const getRegisterExtraHours = async (rental: number, canEdit: boolean = false, handleModal?: (...args: any[]) => any, canDelete: boolean = true) => {
     try {
       const { data } = await api.get('/leases/list_additional_hour_applied/', {
         params: {
