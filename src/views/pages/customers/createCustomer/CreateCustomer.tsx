@@ -52,7 +52,7 @@ export const CreateCustomer = (props: createProps) => {
     setFormSubmitted(true);
     if ((listContacts.filter((e: any) => !e.state).length > 0)) return;
     if (customer_type.is_institution) if (!isFormValid) return;
-    let data: { customer_type: number, institution?: {}, customer?: {} } = {
+    const data: { customer_type: number, institution?: Record<string, unknown>, customer?: Record<string, unknown> } = {
       customer_type: customer_type.id
     };
     if (customer_type.is_institution) {

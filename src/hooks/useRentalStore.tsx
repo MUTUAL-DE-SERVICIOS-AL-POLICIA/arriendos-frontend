@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { coffeApi } from '@/services';
 import Swal from 'sweetalert2';
-import { setDaySelected, setGroupRentals, setRentalSelected, setRentals, setShoppingCart, setAllRentals, setAllRentalsWithProducts } from '@/store';
+import { setDaySelected, setGroupRentals, setRentalSelected, setRentals, setShoppingCart, setAllRentals, setAllRentalsWithProducts, clearShoppingCart } from '@/store';
 import { formatDate } from '@/helpers';
 import { EventsCalendarModel } from '@/models';
 import {  Edit } from '@mui/icons-material';
@@ -17,6 +17,10 @@ export const useRentalStore = () => {
 
   const setUpdateShoppingCart = async (items: any) => {
     dispatch(setShoppingCart({ shoppingCart: items }))
+  }
+
+  const resetShoppingCart = () => {
+    dispatch(clearShoppingCart())
   }
   const getRentals = async (roomId?: number) => {
     try {
@@ -58,7 +62,7 @@ export const useRentalStore = () => {
     dispatch(setRentalSelected({ rentalSelected: rental }))
   }
 
-  const postCreateRental = async (body: object, onClose: Function) => {
+  const postCreateRental = async (body: object, onClose: (...args: any[]) => any) => {
     Swal.fire({
       title: '¿Está seguro?',
       text: `Se creará un alquiler`,
@@ -74,7 +78,7 @@ export const useRentalStore = () => {
         try {
           await api.post('/leases/', body)
           Swal.fire('¡Prereserva exitoso!', '', 'success');
-          setShoppingCart({ shoppingCart: [] })
+          dispatch(setShoppingCart({ shoppingCart: [] }))
           onClose()
         } catch (error: any) {
           if (error.response && error.response.status == 400) {
@@ -153,10 +157,9 @@ export const useRentalStore = () => {
   // Solicitud de devolución de garantía
   const getPrintWarrantyReturn = async (rental: number) => {
     try {
-      const res = await api.get('/financials/warranty_request/', {
-        params: {
-          rental: rental
-        },
+      const res = await api.post('/financials/warranty_request/', {
+        rental: rental
+      }, {
         responseType: 'arraybuffer'
       })
       if (res.status != 200 && res.status != 404) {
@@ -238,10 +241,13 @@ export const useRentalStore = () => {
     dispatch(setDaySelected({ daySelected: day }))
   }
 
-  const getAllRentals = async (page: number, limit: number, handleDialog: Function, search: string|null = null) => {
+  const getAllRentals = async (page: number, limit: number, handleDialog: (...args: any[]) => any, search: string|null = null, filters?: { state_id?: string, date_from?: string, date_to?: string }) => {
     try {
-      let filter: any = { params: { page: page, search }}
-      if(limit != -1) filter.params.limit = limit
+      const filter: any = { params: { page: page, search }}
+      filter.params.limit = limit
+      if (filters?.state_id) filter.params.state_id = filters.state_id;
+      if (filters?.date_from) filter.params.date_from = filters.date_from;
+      if (filters?.date_to) filter.params.date_to = filters.date_to;
       const { data } = await api.get('/leases/rental_list/', filter)
       const rentals: any = []
       data.rentals.forEach((element: any) => {
@@ -271,9 +277,9 @@ export const useRentalStore = () => {
       });
       dispatch(setAllRentals({allRentals: rentals}))
       data.rentals.forEach((element:any) => {
-        let allProducts:any = []
+        const allProducts:any = []
         element.selected_product.forEach((product:any) => {
-            let newProduct: any = []
+            const newProduct: any = []
             newProduct.id = product.id
             newProduct.start_time = product.start_time
             newProduct.end_time = product.end_time
@@ -301,9 +307,20 @@ export const useRentalStore = () => {
         const message = error.response.data.detail
         Swal.fire('Acceso denegado', message, 'warning')
       } else {
-        console.log(error)
+        Swal.fire('Error', 'Ocurrió un error en el servidor', 'error')
         throw new Error('Ocurrió algun error en el backend')
       }
+    }
+  }
+
+  const getRentalFilterOptions = async () => {
+    try {
+      const { data } = await api.get(`/leases/rental_filter_options/`);
+      return {
+        states: data.states || [],
+      };
+    } catch (error: any) {
+      return { states: [] };
     }
   }
 
@@ -318,6 +335,7 @@ export const useRentalStore = () => {
     shoppingCart,
     //* Métodos
     setUpdateShoppingCart,
+    resetShoppingCart,
     getRentals,
     saveGroupRental,
     saveRentalSelected,
@@ -329,6 +347,7 @@ export const useRentalStore = () => {
     postPrintDeliveryForm,
     getPrintReturnWarrantyForm,
     saveDaySelected,
-    getAllRentals
+    getAllRentals,
+    getRentalFilterOptions
   }
 }

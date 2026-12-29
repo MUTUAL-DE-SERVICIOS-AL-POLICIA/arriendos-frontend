@@ -1,18 +1,28 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tsconfigPaths from 'vite-tsconfig-paths'
+import { fileURLToPath, URL } from 'node:url'
 
-// Cargar las variables de entorno desde .env
 const env = loadEnv('', process.cwd());
-
-// Obtener el valor de la variable de entorno para el host y el puerto
 const { VITE_HOST, VITE_PORT } = env;
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), tsconfigPaths()],
+  resolve: {
+    // Alias explicito para que Vitest resuelva '@/' aunque su Vite interno
+    // sea una version distinta a la del dev server.
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
   server: {
-    host: VITE_HOST || 'localhost', // Usar el valor de la variable de entorno o 'localhost' por defecto
-    port: Number(VITE_PORT) || 3000, // Usar el valor de la variable de entorno o 3000 por defecto
+    host: VITE_HOST || 'localhost',
+    port: Number(VITE_PORT) || 3000,
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: './src/setupTests.ts',
+    css: true,
   },
 })

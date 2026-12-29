@@ -4,29 +4,20 @@ import { Tab, Tabs, Typography } from '@mui/material';
 import { Box, Stack } from "@mui/system"
 import { useEffect, useState } from "react"
 import { FormPayments, Reason } from "."
-import { useExtraHourStore, useForm, usePaymentsStore, useRentalStore, useWarrantyStore } from "@/hooks"
-import { FormWarrantyValidation, WarrantyModel } from "@/models/paymentModel"
-
-const formField: WarrantyModel = {
-  amountWarranty: 0,
-}
+import { useAuthStore, useExtraHourStore, usePaymentsStore, useRentalStore, useWarrantyStore } from "@/hooks"
 
 export const Rented = () => {
 
   const [ tabValueRegister, setTabValueRegister ] = useState(0)
   const [ mountPayment, setMountPayment ] = useState(0);
-  const [ mountExtraHour, setMountExtraHour ] = useState(0);
-  // @ts-expect-error
-  const [ mountWarranty, setMountWarranty ] = useState(0)
-  // @ts-expect-error
-  const [ eventSelect, setEventSelect ] = useState<any>('');
   const [ tabSelect, setTabSelect ] = useState<Reason>(Reason.payment);
   const [ modal, setModal ] = useState(false);
 
   const { payments = [], amountTotal, getRegistersPayments } = usePaymentsStore();
-  const { extraHours = [], getRegisterExtraHours, getExtraHour } = useExtraHourStore();
+  const { extraHours = [], getRegisterExtraHours } = useExtraHourStore();
   const { warrantys = [], totalWarranty, getListWarranty } = useWarrantyStore()
   const { rentalSelected } = useRentalStore();
+  const { hasPermission } = useAuthStore();
 
   const properties = (index: number) => {
     return {
@@ -40,16 +31,10 @@ export const Rented = () => {
   }
 
   useEffect(() => {
-    getRegistersPayments(rentalSelected.rental)
-    getRegisterExtraHours(rentalSelected.rental)
-    getListWarranty(rentalSelected.rental)
+    getRegistersPayments(rentalSelected.rental, false, undefined, hasPermission('leases.delete'))
+    getRegisterExtraHours(rentalSelected.rental, false, undefined, hasPermission('leases.delete'))
+    getListWarranty(rentalSelected.rental, false, undefined, hasPermission('leases.delete'))
   }, []);
-
-  const formValidation: FormWarrantyValidation = {
-    amountWarranty: [(value: number) => value > 0 && value <= parseFloat(`${amountWarranty}`), `Debe ingresar el monto de la garantía`],
-  }
-  // @ts-expect-error
-  const { amountWarranty, onInputChange, amountWarrantyValid } = useForm(formField, formValidation)
 
   const handleModal = (value: boolean, reason?: Reason) => {
     if (reason) {
@@ -63,27 +48,19 @@ export const Rented = () => {
           }
           break;
         case Reason.extraHour:
-          setMountPayment(mountExtraHour);
+          setMountPayment(0);
           break;
         case Reason.warranty:
           if(warrantys.length == 0) {
             setMountPayment(totalWarranty)
           } else {
-            setMountPayment(mountWarranty)
+            setMountPayment(0)
           }
           break
       }
     }
     setModal(value);
   };
-
-  // @ts-expect-error
-  const handleEvent = async (value: any) => {
-    setMountExtraHour(0);
-    const price = await getExtraHour(value);
-    setMountExtraHour(price);
-    setEventSelect(value)
-  }
 
   return (
     <>
@@ -102,14 +79,16 @@ export const Rented = () => {
               sx={{ py: 1 }}
             >
               <Typography>El monto del alquiler es: {amountTotal} Bs</Typography>
-              <ComponentButton
-                text={`Registrar pago`}
-                onClick={() => handleModal(true, Reason.payment)}
-                height="35px"
-                width="30%"
-                margin="1px"
-                disable={payments.length > 0 && payments[payments.length - 1].payable_mount == 0}
-              />
+              {hasPermission('leases.add') && (
+                <ComponentButton
+                  text={`Registrar pago`}
+                  onClick={() => handleModal(true, Reason.payment)}
+                  height="35px"
+                  width="30%"
+                  margin="1px"
+                  disable={payments.length > 0 && payments[payments.length - 1].payable_mount == 0}
+                />
+              )}
             </Stack>
             {
               payments.length !== 0 &&
@@ -140,20 +119,24 @@ export const Rented = () => {
               >
               </Stack>
               <Stack spacing={1} direction="row">
-                <ComponentButton text={`Registro de daños`}
-                  onClick={() => handleModal(true, Reason.damage)}
-                  height="35px"
-                  width="30%"
-                  margin="1px"
-                  disable={warrantys.length == 0}
-                />
-                <ComponentButton
-                  text={`Registro de garantia`}
-                  onClick={() => handleModal(true, Reason.warranty)}
-                  height="35px"
-                  width="30%"
-                  margin="1px"
-                />
+                {hasPermission('leases.add') && (
+                  <ComponentButton text={`Registro de daños`}
+                    onClick={() => handleModal(true, Reason.damage)}
+                    height="35px"
+                    width="30%"
+                    margin="1px"
+                    disable={warrantys.length == 0}
+                  />
+                )}
+                {hasPermission('leases.add') && (
+                  <ComponentButton
+                    text={`Registro de garantia`}
+                    onClick={() => handleModal(true, Reason.warranty)}
+                    height="35px"
+                    width="30%"
+                    margin="1px"
+                  />
+                )}
               </Stack>
             </Stack>
             {warrantys.length != 0 && <ComponentTableContent
@@ -170,11 +153,13 @@ export const Rented = () => {
               justifyContent="space-between"
               sx={{ py: 1 }}
             >
-              <ComponentButton
-                text={`Registrar hora extra`}
-                onClick={() => handleModal(true, Reason.extraHour)}
-                margin="1px"
-              />
+              {hasPermission('leases.add') && (
+                <ComponentButton
+                  text={`Registrar hora extra`}
+                  onClick={() => handleModal(true, Reason.extraHour)}
+                  margin="1px"
+                />
+              )}
             </Stack>
             {
               extraHours.length !== 0 &&

@@ -14,5 +14,8 @@ module.exports = {
       'warn',
       { allowConstantExport: true },
     ],
+    // El proyecto modela respuestas de API/estados Redux con any de forma
+    // intencional; se deja fuera del lint para no bloquear el trabajo diario.
+    '@typescript-eslint/no-explicit-any': 'off',
   },
 }

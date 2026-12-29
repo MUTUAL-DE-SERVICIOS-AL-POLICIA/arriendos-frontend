@@ -12,11 +12,31 @@ export const useProductStore = () => {
   const { products, flag, leakedProducts } = useSelector((state: any) => state.products);
   const dispatch = useDispatch();
 
-  const getProducts = async (page: number, limit: number, search: string) => {
+  const getPriceHistory = async (productId: number) => {
     try {
-      let filter: any = { params: { page: page } };
-      if (limit != -1) filter.params.limit = limit;
+      const { data } = await api.get(`/product/price_history/`, { params: { product: productId } });
+      return data.prices;
+    } catch (error: any) {
+      if (error.response && error.response.status == 403) {
+        const message = error.response.data.detail
+        Swal.fire('Acceso denegado', message, 'warning')
+      } else {
+        Swal.fire('Error', 'No se pudo obtener el historial de precios', 'error');
+      }
+      return [];
+    }
+  }
+
+  const getProducts = async (page: number, limit: number, search: string, filters?: { rate_id?: string, property_id?: string, room_id?: string, hour_range_id?: string, day?: string }) => {
+    try {
+      const filter: any = { params: { page: page } };
+      filter.params.limit = limit;
       if (search !== '') filter.params.search = search;
+      if (filters?.rate_id) filter.params.rate_id = filters.rate_id;
+      if (filters?.property_id) filter.params.property_id = filters.property_id;
+      if (filters?.room_id) filter.params.room_id = filters.room_id;
+      if (filters?.hour_range_id) filter.params.hour_range_id = filters.hour_range_id;
+      if (filters?.day) filter.params.day = filters.day;
       const { data } = await api.get(`/product/product_filter/`, filter);
       dispatch(setProducts({ products: data.products }));
       return data.total
@@ -28,6 +48,21 @@ export const useProductStore = () => {
         const message = error.response.data.detail
         Swal.fire('Acceso denegado', message, 'warning')
       } else throw new Error('Ocurrió algun error en el backend')
+    }
+  }
+
+  const getFilterOptions = async () => {
+    try {
+      const { data } = await api.get(`/product/product_filter_options/`);
+      return {
+        rates: data.rates || [],
+        properties: data.properties || [],
+        rooms: data.rooms || [],
+        hour_ranges: data.hour_ranges || [],
+        days: data.days || [],
+      };
+    } catch (error: any) {
+      return { rates: [], properties: [], rooms: [], hour_ranges: [], days: [] };
     }
   }
 
@@ -121,6 +156,8 @@ export const useProductStore = () => {
     postCreateProduct,
     patchUpdateProduct,
     deleteRemoveProduct,
+    getPriceHistory,
+    getFilterOptions,
     //* Métodos filtro de productos
     postLeakedProduct,
     clearLakedProduct,
